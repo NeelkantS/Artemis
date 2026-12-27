@@ -1,0 +1,6 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": { "Id": "artemis", "Name": "Artemis shortcut", "Description": "Opens Artemis at the cursor", "Version": "1.0", "License": "MIT" },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

@@ -1,0 +1,24 @@
+window.artemis { background: none; }
+.artemis .bar { background: rgba(27,37,48,.80); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; color: #eef1f5;
+  font-family: "Noto Sans", sans-serif; font-size: 14px; }
+.artemis.solid .bar { background: #1b2530; }
+/* The outline keeps the cat readable on white pages. */
+.artemis .cat { font-family: "JetBrains Mono", monospace; font-size: 15px; font-weight: 600; color: #d5f3f5;
+  text-shadow: 1px 0 #10161d, -1px 0 #10161d, 0 1px #10161d, 0 -1px #10161d, 0 0 5px #10161d, 0 0 5px #10161d, 0 0 9px #10161d; }
+.artemis scrollbar slider { min-height: 12px; }
+.artemis scrolledwindow { min-height: 0; }
+.artemis entry { background: none; border: none; box-shadow: none; outline: none; color: inherit; min-height: 22px; padding: 0; caret-color: #8fd0d8; }
+.artemis entry > text > placeholder { color: #b9c3ce; opacity: 1; }
+.artemis .top { padding: 11px 14px; }
+.artemis .body { padding: 11px 14px; border-top: 1px solid rgba(255,255,255,.12); }
+.artemis .dim { color: #c3cbd5; font-size: 13px; }
+.artemis .clock { font-family: "JetBrains Mono", monospace; font-size: 28px; font-weight: 600; }
+.artemis .walk { font-family: "JetBrains Mono", monospace; font-size: 13px; color: #8fd0d8; }
+.artemis .cmd { font-family: "JetBrains Mono", monospace; font-size: 13px; background: rgba(0,0,0,.35); border-radius: 6px; padding: 6px 9px; }
+.artemis label link { color: #8fd0d8; }
+.artemis button { background: none; border: 1px solid rgba(255,255,255,.25); border-radius: 7px; box-shadow: none; color: inherit;
+  padding: 4px 14px; min-height: 22px; font-weight: 400; }
+.artemis button:hover { background: rgba(255,255,255,.10); }
+.artemis button:focus-visible { outline: 2px solid #eef1f5; outline-offset: 1px; }
+.artemis button.main { background: #8fd0d8; border-color: #8fd0d8; color: #14131a; font-weight: 600; }
+.artemis button.quiet { border: none; padding: 0; color: #c3cbd5; font-size: 13px; }

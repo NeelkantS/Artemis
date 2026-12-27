@@ -1,0 +1,94 @@
+#!/usr/bin/python3
+"""The few actions Artemis may take without asking."""
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+from urllib.parse import unquote
+
+HOME = Path.home()
+SOUND = "/usr/share/sounds/ocean/stereo/alarm-clock-elapsed.oga"
+
+
+def systemctl(*args):
+    return subprocess.run(["systemctl", "--user", *args], capture_output=True, text=True).stdout
+
+
+def running():
+    return [line.split()[0] for line in systemctl("list-units", "--plain", "--no-legend", "artemis-timer-*.timer").splitlines()]
+
+
+def timer(seconds, label):
+    end = time.time() + int(seconds)
+    # Wall-clock time, so a timer that ends while the laptop sleeps still rings on wake.
+    when = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(end))
+    subprocess.run(["systemd-run", "--user", "--quiet", "--collect", "--expand-environment=no", f"--unit=artemis-timer-{time.time_ns()}",
+                    f"--on-calendar={when}", "--timer-property=AccuracySec=100ms", f"--description={label}",
+                    os.path.realpath(__file__), "ring", label], check=True)
+    print(f"Timer set, rings at {when}")
+
+
+def cancel():
+    units = running()
+    if units:
+        subprocess.run(["systemctl", "--user", "stop", *units], check=True)
+    print(f"Cancelled {len(units)} timer(s)")
+
+
+def timers():
+    print(systemctl("list-timers", "artemis-timer-*") if running() else "No timers running")
+
+
+def open_app(name):
+    from gi.repository import Gio
+    want = name.lower().strip()
+    apps = [a for a in Gio.AppInfo.get_all() if a.should_show()]
+    match = (next((a for a in apps if want in (a.get_name().lower(), a.get_id().removesuffix(".desktop").lower())), None)
+             or next((a for a in apps if want in a.get_name().lower() or want in a.get_id().lower()), None))
+    if not match:
+        sys.exit(f"No installed app matches '{name}'")
+    # Its own scope, so the app stays open when Artemis restarts.
+    done = subprocess.run(["systemd-run", "--user", "--scope", "--quiet", "--collect", "gtk-launch", match.get_id()],
+                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if done.returncode:
+        sys.exit(f"{match.get_name()} did not open")
+    print(f"Opened {match.get_name()}")
+
+
+def inside(text):
+    """Files whose content matches, from the desktop's own LocalSearch index."""
+    try:
+        out = subprocess.run(["localsearch", "search", "--limit=60", "--", *text.split()],
+                             capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    paths = [Path(unquote(line.strip()[7:])) for line in out.splitlines() if line.strip().startswith("file:///")]
+    return [str(p) for p in paths if p.is_relative_to(HOME) and p.is_file()
+            and not any(part.startswith(".") for part in p.relative_to(HOME).parts)]
+
+
+def find(text):
+    want, hits, stop = text.lower().split(), [], time.time() + 5
+    for folder, dirs, files in os.walk(HOME):
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("node_modules", "__pycache__")]
+        hits += [os.path.join(folder, n) for n in dirs + files if not n.startswith(".") and all(w in n.lower() for w in want)]
+        if len(hits) >= 200 or time.time() > stop:
+            break
+    hits.sort(key=lambda p: os.lstat(p).st_mtime, reverse=True)
+    print("Name matches, newest first:", *(hits[:20] or ["none"]), sep="\n")
+    print("\nContent matches:", *([p for p in inside(text) if p not in hits[:20]][:20] or ["none"]), sep="\n")
+
+
+def ring(label):
+    sound = subprocess.Popen(["pw-play", SOUND])
+    shown = subprocess.run(["busctl", "--user", "--timeout=3", "call", "local.artemis.App", "/", "local.artemis.App", "Ring", "s", label],
+                           capture_output=True)
+    if shown.returncode:
+        subprocess.run(["notify-send", "-a", "Artemis", "-u", "critical", "Time's up", label])
+    sound.wait()  # systemd stops the sound if this exits first
+
+
+ACTIONS = {"timer": timer, "cancel": cancel, "timers": timers, "open": open_app, "find": find, "ring": ring}
+if __name__ == "__main__":
+    ACTIONS[sys.argv[1]](*sys.argv[2:])
