@@ -1,5 +1,7 @@
 # Artemis
 
+![Artemis answering a question, checking a fact and running a timer](screenshot.png)
+
 A small popup helper for KDE Plasma, powered by [Claude Code](https://claude.com/claude-code). Press a shortcut and it opens next to your cursor, ready to type. There is a cat.
 
 ```
