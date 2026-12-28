@@ -136,7 +136,7 @@ class Artemis:
 
         self.entry = Gtk.Entry(placeholder_text="Ask Artemis…", hexpand=True)
         self.entry.connect("activate", lambda e: self.ask(e.get_text()))
-        self.question = label("said", lines=2, ellipsize=Pango.EllipsizeMode.END)
+        self.question = label("said", lines=2, ellipsize=Pango.EllipsizeMode.END, max_width_chars=36, hexpand=True)
         top = Gtk.Box()
         top.add_css_class("top")
         top.append(self.entry)
@@ -324,6 +324,7 @@ class Artemis:
         short = " ".join(self.highlight[:200].split())
         self.chip.set_label(f"✕ Using: “{short}”" if self.use_highlight else f"+ Add highlighted: “{short}”")
         self.chip.get_child().set_ellipsize(Pango.EllipsizeMode.END)
+	self.chip.get_child().set_max_width_chars(42)
 
     # ---- talking to Claude ----
     def start_claude(self):
